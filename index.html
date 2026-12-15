@@ -89,8 +89,10 @@
       place-items: center;
       overflow: hidden;
       background: #e7e2d8;
+      text-decoration: none;
     }
-    .preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .preview img, .preview iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+    .preview iframe { pointer-events: none; }
     .preview-placeholder { padding: 20px; color: #77736b; font-family: var(--serif); font-size: 21px; text-align: center; }
     .card-body { display: grid; gap: 12px; padding: 16px; }
     .title-row { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
@@ -113,6 +115,9 @@
     .button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border-color: var(--line); background: var(--paper); font-size: 13px; text-decoration: none; }
     .button:hover { border-color: #b7b2a7; }
     .button.primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+    .button.code { background: var(--accent-soft); border-color: #dfb9a7; color: #8e3d27; }
+    .button:disabled { opacity: .6; cursor: wait; }
+    .card-links .button { flex: 1 1 auto; }
     .note-label { color: var(--muted); font-size: 12px; }
     .note-input { width: 100%; min-height: 66px; padding: 9px 11px; resize: vertical; border: 1px solid var(--line); border-radius: 9px; background: var(--cream); font-size: 13px; }
     .empty { display: none; padding: 48px 12px; color: var(--muted); text-align: center; }
@@ -152,9 +157,9 @@
   <main>
     <section class="hero">
       <div>
-        <div class="eyebrow">개인 북마크 · Prompt Motion</div>
-        <h1>마음에 드는 움직임을<br>한곳에 모으세요.</h1>
-        <p class="intro">공식 무료 템플릿과 직접 추가한 링크를 저장하고 별표·메모로 정리합니다. 원본 영상이나 제작자 프롬프트는 복사하지 않고 출처 페이지로 연결합니다.</p>
+        <div class="eyebrow">모션 갤러리 · 나만의 라이브러리</div>
+        <h1>움직임을 둘러보고<br>직접 가져다 쓰세요.</h1>
+        <p class="intro">직접 만든 모션 그래픽을 미리 보고, 별표와 메모로 골라 두세요. 마음에 드는 항목은 HTML 파일로 내려받거나 코드를 복사해 작업물에 적용할 수 있습니다.</p>
       </div>
       <div class="count"><strong id="star-count">0</strong><span>개 즐겨찾기</span></div>
     </section>
@@ -187,6 +192,54 @@
     (() => {
       const STORAGE_KEY = "personal-motion-library-v1";
       const DEFAULT_ITEMS = [
+        {
+          id: "original-kinetic-type",
+          name: "키네틱 타이포",
+          type: "직접 만든 모션 · 재사용 가능",
+          description: "큰 제목을 순서대로 올려 보여주는 반복형 타이포 애니메이션.",
+          previewUrl: "motions/kinetic-type.html",
+          tags: ["타이포", "제목", "CSS"]
+        },
+        {
+          id: "original-logo-reveal",
+          name: "로고 리빌",
+          type: "직접 만든 모션 · 재사용 가능",
+          description: "선과 도형을 그려 로고 형태를 드러내는 오프닝 애니메이션.",
+          previewUrl: "motions/logo-reveal.html",
+          tags: ["로고", "오프닝", "SVG"]
+        },
+        {
+          id: "original-card-float",
+          name: "레이어 카드",
+          type: "직접 만든 모션 · 재사용 가능",
+          description: "겹친 카드에 원근과 부유감을 더하는 3D 레이어 모션.",
+          previewUrl: "motions/card-float.html",
+          tags: ["3D", "카드", "CSS"]
+        },
+        {
+          id: "original-ui-morph",
+          name: "UI 형태 변환",
+          type: "직접 만든 모션 · 재사용 가능",
+          description: "한 UI 요소가 버튼, 플레이어, 차트로 이어지는 루프 애니메이션.",
+          previewUrl: "motions/ui-morph.html",
+          tags: ["UI", "형태 변환", "루프"]
+        },
+        {
+          id: "original-data-draw",
+          name: "차트 드로잉",
+          type: "직접 만든 모션 · 재사용 가능",
+          description: "막대와 선을 순서대로 그려 데이터 화면을 보여주는 모션. 수치는 예시입니다.",
+          previewUrl: "motions/data-draw.html",
+          tags: ["차트", "데이터", "SVG"]
+        },
+        {
+          id: "original-scene-wipe",
+          name: "컬러 와이프 전환",
+          type: "직접 만든 모션 · 재사용 가능",
+          description: "컬러 면이 다음 장면을 드러내는 반복형 장면 전환.",
+          previewUrl: "motions/scene-wipe.html",
+          tags: ["전환", "장면", "컬러"]
+        },
         {
           id: "prompt-motion-realtime-template",
           name: "3D 템플릿",
@@ -254,14 +307,24 @@
         card.className = "item";
         card.dataset.id = item.id;
 
-        const preview = document.createElement("a");
+        const preview = document.createElement(item.previewUrl ? "div" : "a");
         preview.className = "preview";
-        preview.href = item.url;
-        preview.target = "_blank";
-        preview.rel = "noopener noreferrer";
-        preview.setAttribute("aria-label", `${item.name} 원문 페이지 열기`);
+        preview.setAttribute("aria-label", `${item.name} 미리보기`);
 
-        if (item.image) {
+        if (item.previewUrl) {
+          const frame = document.createElement("iframe");
+          frame.src = item.previewUrl;
+          frame.title = `${item.name} 애니메이션 미리보기`;
+          frame.loading = "lazy";
+          frame.setAttribute("sandbox", "allow-scripts");
+          preview.append(frame);
+        } else {
+          preview.href = item.url;
+          preview.target = "_blank";
+          preview.rel = "noopener noreferrer";
+        }
+
+        if (!item.previewUrl && item.image) {
           const image = document.createElement("img");
           image.src = item.image;
           image.alt = `${item.name} 미리보기`;
@@ -273,7 +336,7 @@
             preview.replaceChildren(placeholder);
           };
           preview.append(image);
-        } else {
+        } else if (!item.previewUrl) {
           const placeholder = document.createElement("span");
           placeholder.className = "preview-placeholder";
           placeholder.textContent = item.name;
@@ -314,8 +377,21 @@
 
         const links = document.createElement("div");
         links.className = "card-links";
-        links.append(makeLink("원문 페이지 ↗", item.url, false));
-        if (item.customizeUrl) links.append(makeLink("맞춤 설정 ↗", item.customizeUrl, true));
+        if (item.previewUrl) {
+          links.append(makeLink("미리보기 크게 ↗", item.previewUrl, false));
+          const download = makeLink("HTML 저장 ↓", item.previewUrl, true);
+          download.download = `${item.id.replace("original-", "")}.html`;
+          links.append(download);
+          const copy = document.createElement("button");
+          copy.className = "button code";
+          copy.type = "button";
+          copy.dataset.copyUrl = item.previewUrl;
+          copy.textContent = "코드 복사";
+          links.append(copy);
+        } else {
+          links.append(makeLink("원문 페이지 ↗", item.url, false));
+          if (item.customizeUrl) links.append(makeLink("맞춤 설정 ↗", item.customizeUrl, true));
+        }
 
         const noteLabel = document.createElement("label");
         noteLabel.className = "note-label";
@@ -367,6 +443,26 @@
       });
 
       search.addEventListener("input", render);
+
+      grid.addEventListener("click", async event => {
+        const button = event.target.closest("button[data-copy-url]");
+        if (!button) return;
+
+        button.disabled = true;
+        try {
+          const response = await fetch(button.dataset.copyUrl);
+          if (!response.ok) throw new Error(`코드를 불러오지 못했습니다 (${response.status}).`);
+          await navigator.clipboard.writeText(await response.text());
+          button.textContent = "복사 완료";
+        } catch (error) {
+          window.alert(error.message || "클립보드에 복사하지 못했습니다. HTML 저장 버튼을 사용해 주세요.");
+        } finally {
+          window.setTimeout(() => {
+            button.disabled = false;
+            button.textContent = "코드 복사";
+          }, 1400);
+        }
+      });
 
       document.getElementById("add-form").addEventListener("submit", event => {
         event.preventDefault();

@@ -1,0 +1,20 @@
+<!-- 짧은 타이포 문구를 박자감 있게 드러내는 키네틱 타입 모션 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>키네틱 타이포</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0}body{display:grid;place-items:center;overflow:hidden;background:#101114;color:#faf9f5;font-family:Arial,"Malgun Gothic",sans-serif}.stage{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);overflow:hidden;padding:10% 11%;display:flex;flex-direction:column;justify-content:center}.eyebrow{font-size:clamp(10px,1.3vw,16px);letter-spacing:.24em;text-transform:uppercase;color:#b9b8b2;animation:fade .7s both}.title{margin:4% 0 0;font-size:clamp(44px,11vw,150px);font-weight:900;line-height:.88;letter-spacing:-.08em}.line{display:block;overflow:hidden;padding:0 .06em .08em}.line span{display:block;transform:translateY(115%);animation:rise .85s cubic-bezier(.2,.8,.2,1) forwards}.line:nth-child(2) span{animation-delay:.18s;color:#e8232a}.rule{width:0;height:3px;margin-top:6%;background:#e8232a;animation:grow .7s .65s ease-out forwards}.orb{position:absolute;width:18vw;aspect-ratio:1;border:1px solid #ffffff24;border-radius:50%;right:8%;top:13%;animation:orbit 9s linear infinite}.orb:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#e8232a;left:8%;top:18%;box-shadow:0 0 26px #e8232a88}.foot{position:absolute;bottom:7%;left:11%;font-size:clamp(9px,1.1vw,13px);letter-spacing:.15em;color:#898982}@keyframes rise{to{transform:translateY(0)}}@keyframes grow{to{width:28%}}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes orbit{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}.line span{transform:none}}
+</style>
+</head>
+<body>
+<main class="stage" aria-label="키네틱 타이포 모션 미리보기">
+  <div class="eyebrow">type study · 01</div>
+  <h1 class="title"><span class="line"><span>움직임을</span></span><span class="line"><span>설계하다.</span></span></h1>
+  <div class="rule"></div><div class="orb" aria-hidden="true"></div>
+  <div class="foot">REPLACE THE WORDS · KEEP THE RHYTHM</div>
+</main>
+</body>
+</html>
